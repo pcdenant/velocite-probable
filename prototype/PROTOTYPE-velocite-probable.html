@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROTOTYPE – Vélocité probable</title>
+<style>
+:root{color-scheme:light;--ink:#1a1a19;--ink2:#5f5e5a;--line:#dedcd5;--bg:#f7f6f3;--card:#fff;--acc:#2a78d6;--pale:#b5d1f3;--warn:#fff3d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:24px 20px 60px}
+[hidden]{display:none!important}
+h1{font-size:28px;margin:4px 0}h2{font-size:18px;margin:0 0 8px}p{margin:6px 0}
+.tag{display:inline-block;background:var(--ink);color:#fff;font-size:12px;padding:2px 8px;border-radius:4px}
+.muted{color:var(--ink2);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px}
+.grid{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:16px;align-items:start}
+button{font:inherit;font-size:15px;padding:7px 12px;border:1px solid #aaa8a0;border-radius:7px;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button[aria-pressed=true],button.next{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-size:14px;font-weight:600;padding:4px}td{padding:3px 4px}
+td input{font:inherit;width:100%;padding:5px 8px;border:1px solid #bbb9b1;border-radius:6px}
+tr.odd td{background:var(--warn)}tr.exclu input{text-decoration:line-through;color:var(--ink2);background:#efede7}td.x{width:34px}td.x button{padding:2px 8px;border-color:transparent;color:var(--ink2)}
+.big{font-size:30px;line-height:1.25;font-weight:650;margin:0}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}
+.tiles button{text-align:left;padding:10px 12px}.tiles b{display:block;font-size:24px}.tiles span{font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two>div{border:1px solid var(--line);border-radius:8px;padding:12px}
+.note{background:var(--warn);border-radius:7px;padding:8px 12px;margin:10px 0;font-size:15px}
+.chg{border-left:3px solid var(--acc);padding:4px 12px;margin:0 0 14px;font-size:15px}
+details{margin-top:12px}summary{cursor:pointer;color:var(--acc)}
+.alerte{color:#b3261e;border:1px solid #b3261e;background:#fdecea;border-radius:7px;padding:8px 12px;font-weight:600}.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.roles label{display:flex;gap:8px;margin:8px 0}#autre{font:inherit;width:min(100%,460px);padding:5px 8px;border:1px solid #bbb9b1;border-radius:6px}#resume{border:2px solid var(--acc);border-radius:8px;padding:14px 18px;margin:14px 0}#resume ul{margin:4px 0;padding-left:20px}.choix td{background:#eef4fc;font-weight:650}.cmp td,.cmp th{border-bottom:1px solid var(--line);padding:6px 8px;font-size:15px}
+#hood input{width:64px;font:inherit}
+ol.steps{padding-left:22px}ol.steps li{margin:10px 0}
+.defil{overflow-x:auto}.defil svg{min-width:540px}svg{width:100%;height:auto;display:block}svg text{font-size:12px;fill:var(--ink2)}
+@media(max-width:800px){.roles{grid-template-columns:1fr}.grid{grid-template-columns:minmax(0,1fr)}.big{font-size:25px}}
+</style>
+</head>
+<body>
+<main>
+<span class="tag">PROTOTYPE JETABLE</span>
+<h1>Vélocité probable</h1>
+<p>Combien peut-on s'engager à livrer dans <b>ce</b> sprint, avec quelle probabilité ?</p>
+<p class="muted">Question testée : à partir de 6 à 12 sprints passés, le chiffre obtenu est-il assez clair et assez solide pour être défendu devant un PO ou un gestionnaire ?<br>
+Vos données ne quittent pas cette page. Rien n'est enregistré : recharger la page efface tout.</p>
+
+<section class="card" id="accueil">
+  <h2>Par où commencer ?</h2>
+  <p>Cinq petits exemples montrent comment lire le résultat et quoi faire quand l'historique n'est pas parfait. Un ou deux clics chacun.</p>
+  <div class="row"><button class="next" id="voir">Voir les exemples</button><button id="direct">Entrer mes sprints tout de suite</button></div>
+</section>
+<div class="row" id="nav" hidden><button id="revoir">← Revoir les exemples</button></div>
+<div class="card" id="guide" hidden></div>
+
+<div class="grid" id="grille" hidden>
+  <section class="card">
+    <h2 id="titre">Vos sprints passés</h2>
+    <p class="muted">Un total par sprint, terminé seulement. Le plus ancien en haut. Tous de la même durée.</p>
+    <p class="muted"><b>Combien de sprints ?</b> Visez 10 à 12. Minimum 6. Les 12 plus récents comptent.</p>
+    <details><summary>Pourquoi 10 à 12</summary><p class="muted"><b>Moins de 6 :</b> trop peu pour une prévision qui a du sens. L'outil n'affiche rien.<br><b>6 à 8 :</b> l'engagement est votre sprint le plus faible. Un seul mauvais sprint décide de tout.<br><b>9 et plus :</b> un sprint faible ne décide plus à lui seul.<br><b>Plus de 12 :</b> l'équipe et le contexte ont souvent changé. Si l'équipe a beaucoup changé récemment, gardez seulement les sprints d'après le changement.</p></details>
+    <details><summary>Où trouver ces chiffres dans Jira</summary>
+      <p class="muted"><b>Items terminés :</b> dans le rapport de sprint, comptez les tickets de la liste des tickets terminés.<br>
+      <b>Points terminés :</b> dans le même rapport, le total de points de cette liste.<br>
+      Ne comptez pas les tickets reportés au sprint suivant.</p></details>
+    <table><thead><tr><th></th><th>Items</th><th>Points</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <div class="row"><button id="addrow">+ Ajouter une ligne</button></div>
+    <div id="debug"><p class="muted"><b>Débogage.</b> Complète jusqu'à 10 sprints avec des chiffres fictifs. Garde ce que vous avez tapé.</p>
+    <div class="row"><button id="remplir">Remplir d'un coup</button><button id="vider">Tout vider</button></div></div>
+  </section>
+  <section class="card" id="out" aria-live="polite"></section>
+</div>
+
+<section class="card" id="decision" hidden>
+  <h2>Décider : qu'est-ce qu'on change ?</h2>
+  <p>Choisissez une ou deux choses à changer, pas plus. À remplir avec l'équipe, le PO et le gestionnaire.</p>
+  <div class="roles" id="roles"></div>
+  <p><label>Autre chose : <input id="autre" type="text"></label></p>
+  <p id="trop" role="alert"></p>
+  <div id="resume"></div>
+  <div class="row"><button id="copier">Copier le résumé</button><span class="muted" id="copie" role="status"></span></div>
+</section>
+<details class="card" id="hoodbox"><summary>Sous le capot (pour P-C, pas pour les testeurs)</summary><div id="hood"></div></details>
+</main>
+
+<script>
+/* ===== LOGIQUE PURE : aucune référence à la page. C'est la seule partie à garder si elle est validée. ===== */
+const Prevision = (() => {
+  const MIN = 6, MAX = 12;
+  const moyenne = a => a.reduce((s, x) => s + x, 0) / a.length;
+
+  // Garde les lignes complètes et non exclues, puis les 12 plus récentes.
+  const retenir = sprints => sprints
+    .filter(s => !s.exclu && [s.items, s.points].every(v => Number.isFinite(v) && v >= 0)).slice(-MAX);
+
+  // Plus forte quantité dont la chance d'être atteinte au PROCHAIN sprint est d'au moins `cible`.
+  // Le k-ième plus faible de n sprints est atteint avec une chance de 1 - k/(n+1), si l'équipe ne change pas.
+  const engagement = (valeurs, cible) => {
+    const n = valeurs.length, rang = Math.max(1, Math.floor((1 - cible) * (n + 1) + 1e-9));
+    return { valeur: [...valeurs].sort((a, b) => a - b)[rang - 1], rang, chance: 1 - rang / (n + 1) };
+  };
+
+  // Cibles des n prochains sprints. La première est toujours le chiffre recommandé.
+  const versMoyenne = (valeurs, depart, n = 6) => { const but = Math.max(depart, moyenne(valeurs));
+    return Array.from({ length: n }, (_, i) => Math.round(depart + (but - depart) * i / (n - 1))); };
+  const parPalier = (depart, taux, n = 6) => Array.from({ length: n }, (_, i) => Math.round(depart * (1 + taux) ** i));
+
+  const variation = v => { const m = moyenne(v);
+    return m ? Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / (v.length - 1)) / m : NaN; };
+  const stabilite = (cv, seuils) => !Number.isFinite(cv) ? 'indéterminé'
+    : cv < seuils[0] ? 'stable' : cv < seuils[1] ? 'variable' : 'instable';
+
+  // À zéro, ou au moins 3 fois la moyenne des AUTRES sprints.
+  const inhabituel = (v, i) => { const autres = v.filter((_, j) => j !== i);
+    return v[i] === 0 || (autres.length > 1 && moyenne(autres) > 0 && v[i] >= 3 * moyenne(autres)); };
+
+  return { MIN, MAX, moyenne, retenir, engagement, versMoyenne, parPalier, variation, stabilite, inhabituel };
+})();
+
+/* ===== PAGE JETABLE ===== */
+const $ = id => document.getElementById(id);
+const NIV = [[.8, 'Recommandé'], [.5, 'Ambitieux']];
+const S = l => l.map(([items, points]) => ({ items, points }));
+const STABLE = [[9,30],[8,32],[9,29],[10,34],[9,31],[8,28],[10,33],[9,30]];
+const DEUX = [[9,30],[8,28],[9,31],[10,33],[8,29],[9,32]], TROIS = [[13,46],[14,48],[13,45]];
+const SC = {
+  moi: { nom: 'Mes données', rows: S(Array(6).fill([null, null])) },
+  regulier: { nom: 'Flux régulier', rows: S(STABLE),
+    txt: "Cette équipe termine à peu près la même quantité à chaque sprint : environ 31 points en moyenne.",
+    steps: [["Voir le chiffre ambitieux", () => niveau = .5]],
+    retenir: "Deux chiffres, deux niveaux de risque : 28 points avec environ 89 % de chances, ou 30 points avec environ 56 %. C'est vous qui choisissez." },
+  irregulier: { nom: 'Flux irrégulier', rows: S([[5,16],[12,44],[7,24],[13,47],[4,14],[11,40],[6,20],[12,42]]),
+    txt: "Des sprints très bas, d'autres très hauts. La moyenne est la même que l'équipe précédente : environ 31 points. Mais l'engagement recommandé est deux fois plus bas : 14 au lieu de 28.",
+    steps: [["Et si l'équipe devient plus régulière ?", () => hypo = 'regulier']],
+    retenir: "La moyenne cache les écarts : ici, un sprint sur deux ne l'atteint pas. Devenir plus régulier, c'est partir de 14, le chiffre recommandé, et remonter par marches vers 31, sans produire plus en moyenne." },
+  zero: { nom: 'Sprint à zéro', rows: S(STABLE.slice(0, 7)),
+    txt: "Sept sprints réguliers. Puis une panne : rien n'est terminé dans le sprint suivant.",
+    steps: [["Et si un sprint finit à zéro ?", () => push(0, 0)], ["Et si c'était exceptionnel ? L'exclure", () => rows().at(-1).exclu = true]],
+    retenir: "Excluez un sprint seulement s'il était vraiment exceptionnel. La chance affichée vaut alors pour un sprint sans panne. Si les pannes reviennent souvent, gardez-les : elles font partie de votre réalité." },
+  duree: { nom: 'Durée qui change', rows: S([...DEUX, ...TROIS]),
+    txt: "Six sprints de 2 semaines, puis trois sprints de 3 semaines. Le prochain dure 3 semaines. L'engagement affiché mélange les deux durées : il est trop bas.",
+    steps: [["Et si on garde seulement les sprints de 3 semaines ?", () => SC.duree.rows = S(TROIS)],
+            ["Et si on ramène tout à 3 semaines ?", () => SC.duree.rows = S([...DEUX.map(l => l.map(x => x * 1.5)), ...TROIS])]],
+    retenir: "Ne mélangez pas les durées. Garder une seule durée est le plus sûr, mais il faut 6 sprints. Ramener à la même durée (ici, multiplier par 1,5) donne une approximation en attendant." },
+  echelle: { nom: 'Échelle de points qui change', rows: S([[8,20],[9,22],[8,19],[9,23],[10,24],[8,41],[9,45],[9,46]]),
+    txt: "Au 6e sprint, l'équipe change sa façon d'estimer : un ticket vaut maintenant deux fois plus de points. Le travail, lui, n'a pas changé.",
+    steps: [["Et si on regarde en items ?", () => unite = 'items']],
+    retenir: "L'engagement en points (19) vient de l'ancienne échelle. En items, il reste utilisable : 8. Le temps d'avoir 6 sprints sur la nouvelle échelle, les items dépannent." },
+};
+const HYPO = {
+  avant: ['Continuer comme avant', "Vos sprints varient toujours autant. Le chiffre que vous pouvez promettre reste donc au même niveau.", (v, e) => Array(6).fill(e)],
+  regulier: ['Devenir plus régulier', "On part du chiffre recommandé, puis on remonte par marches jusqu'à votre moyenne. Le but : remonter les sprints faibles, pas battre un record.", (v, e) => Prevision.versMoyenne(v, e)],
+  plus: ['Monter de 10 % à chaque sprint', "On part du chiffre recommandé, puis chaque sprint vise 10 % de plus que le précédent.", (v, e) => Prevision.parPalier(e, .1)],
+};
+const LEVIERS = {
+  'Équipe': ["Commencer moins de tickets à la fois", "Découper les gros tickets avant le sprint"],
+  'PO': ["Garder les priorités stables pendant le sprint", "Arriver au planning avec des tickets prêts"],
+  'Management': ["Ne pas ajouter de travail en cours de sprint", "Décider quoi retirer quand une urgence arrive"],
+};
+const PARCOURS = Object.keys(SC).slice(1);
+let tab = 'accueil', unite = 'points', niveau = .8, seuils = [.2, .35], hypo = null, etape = 0, avant = null, change = '', timer;
+const base = JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(SC).map(([k, s]) => [k, s.rows]))));
+const rows = () => SC[tab].rows;
+const vide = r => r.items == null && r.points == null;
+const push = (items, points) => { while (rows().length && vide(rows().at(-1))) rows().pop(); rows().push({ items, points }); };
+const nb = x => x.toLocaleString('fr-CA', { maximumFractionDigits: 1 });
+const pc = x => Math.round(x * 100) + '\u00a0%';
+const noms = { points: 'points', items: 'items' };
+const un = (v, u) => `${nb(v)} ${v < 2 ? u.slice(0, -1) : u}`;
+
+function agir(f, garderChange) {        // toute action passe ici
+  clearTimeout(timer); f && f();
+  const h = Prevision.retenir(rows()), ok = h.length >= Prevision.MIN;
+  if (!garderChange) {
+    const E = u => ok ? Prevision.engagement(h.map(s => s[u]), .8) : null;
+    const a = avant, b = { tab, points: E('points'), items: E('items') };
+    change = !a || a.tab !== tab || (!a.points && !b.points) ? '' : !b.points ? 'La prévision a disparu : moins de 6 sprints.'
+      : !a.points ? 'La prévision est disponible.'
+      : `Recommandé : ${nb(a.points.valeur)} → ${un(b.points.valeur, 'points')}, ${nb(a.items.valeur)} → ${un(b.items.valeur, 'items')}. Chance : ${pc(a.points.chance)} → ${pc(b.points.chance)}.`;
+    avant = b;
+  }
+  dessiner(h, ok);
+}
+const aZero = s => s.items === 0 || s.points === 0;
+function ouvrir(k) {
+  $('accueil').hidden = k !== 'accueil'; $('grille').hidden = k === 'accueil';
+  $('debug').hidden = $('hoodbox').hidden = k !== 'moi'; $('guide').hidden = true; $('nav').hidden = k !== 'moi';
+  scrollTo(0, 0);
+  $('decision').hidden = true;
+  if (k === 'accueil') { tab = k; return; }
+  $('titre').textContent = k === 'moi' ? 'Vos sprints passés' : "Les sprints de l'exemple";
+  tab = k; hypo = null; etape = 0; avant = null; change = ''; unite = 'points'; niveau = .8;
+  if (k !== 'moi') SC[k].rows = JSON.parse(JSON.stringify(base[k]));
+  agir(); saisie();
+}
+const signaler = () => {                // surligne sans perdre le curseur
+  const h = Prevision.retenir(rows());
+  [...$('rows').children].forEach((tr, i) => { const j = h.indexOf(rows()[i]);
+    tr.className = j >= 0 && ['items', 'points'].some(u => Prevision.inhabituel(h.map(s => s[u]), j)) ? 'odd' : rows()[i]?.exclu ? 'exclu' : ''; });
+};
+function saisie() {
+  $('rows').replaceChildren(...rows().map((r, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="muted">${i + 1}</td>` + ['items', 'points'].map(u =>
+      `<td><input type="number" min="0" step="any" inputmode="decimal" aria-label="${noms[u]}, sprint ${i + 1}" value="${r[u] ?? ''}"></td>`).join('') +
+      `<td class="x"><button aria-label="Retirer le sprint ${i + 1}">×</button></td>`;
+    ['items', 'points'].forEach((u, j) => tr.querySelectorAll('input')[j].oninput = e => {
+      r[u] = e.target.value === '' ? null : e.target.valueAsNumber; r.auto = false; if (!aZero(r)) r.exclu = false; clearTimeout(timer); timer = setTimeout(agir, 500); });
+    tr.querySelector('button').onclick = () => { agir(() => rows().splice(i, 1)); saisie(); };
+    return tr; }));
+  signaler();
+}
+function decision(h) {
+  const voir = tab === 'moi' && h.length >= Prevision.MIN && hypo && hypo !== 'avant';
+  $('decision').hidden = !voir; $('copie').textContent = ''; if (!voir) return;
+  const v = h.map(s => s[unite]), a = Prevision.engagement(v, .8), cibles = HYPO[hypo][2](v, a.valeur);
+  const ligne = q => `${un(q.valeur, unite)} (environ ${pc(q.chance)} de chances)`;
+  const promis = [...$('roles').querySelectorAll('input:checked')].map(c => `${c.dataset.role} : ${c.value}`);
+  if ($('autre').value.trim()) promis.push($('autre').value.trim());
+  $('trop').className = promis.length > 2 ? 'alerte' : '';
+  $('trop').textContent = promis.length > 2 ? `⚠ ${promis.length} changements choisis. Gardez-en deux au maximum : au-delà, on ne sait plus lequel a fait la différence.` : '';
+  $('resume').innerHTML = `<h2>Notre décision</h2>
+    <p>Engagement recommandé aujourd'hui : <b>${ligne(a)}</b></p>
+    <p>Dans 6 sprints, si rien ne change : <b>on reste autour de ${un(a.valeur, unite)}</b></p>
+    <p>Nos cibles, sprint par sprint : <b>${cibles.map(nb).join(' → ')} ${unite}</b></p>
+    <p><b>Ce qu'on s'est promis</b></p><ul id="promis"></ul>
+    <p><b>On vérifie dans 3 sprints :</b> a-t-on atteint ${cibles.slice(0, 3).map(nb).join(', puis ').replace(/, puis (?=.*, puis)/, ', ')} ? Si non, on essaie autre chose.</p>
+    <p class="muted">Hypothèse à vérifier : l'outil ne prouve pas que ces changements feront atteindre les cibles.</p>`;
+  $('promis').replaceChildren(...(promis.length ? promis : ['Rien pour le moment. Cochez au moins un changement.']).map(t => Object.assign(document.createElement('li'), { textContent: t })));
+}
+function guide() {
+  const s = SC[tab]; $('guide').hidden = !s.steps; if (!s.steps) return;
+  const i = PARCOURS.indexOf(tab), fini = etape >= s.steps.length, suite = PARCOURS[i + 1];
+  $('guide').innerHTML = `<p class="muted">Exemple ${i + 1} sur ${PARCOURS.length}</p><h2>${s.nom}</h2><p>${s.txt}</p>
+    <div class="row">${s.steps.map(([b], j) => `<button data-i="${j}" ${j === etape ? 'class="next"' : 'disabled'}>${j < etape ? '✓ ' : ''}${b}</button>`).join('')}</div>
+    ${fini ? `<p class="chg"><b>À retenir.</b> ${s.retenir}</p>` : ''}
+    <div class="row"><button id="prec">← Précédent</button><button id="suiv" ${fini ? 'class="next"' : ''}>${suite ? 'Exemple suivant →' : 'À vous : entrer mes sprints →'}</button>${suite ? '<button id="passer">Passer, entrer mes sprints</button>' : ''}</div>`;
+  $('guide').querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+    const avantRows = JSON.stringify(rows()); etape++; s.steps[+b.dataset.i][1]();
+    agir(null, JSON.stringify(rows()) === avantRows); saisie(); });
+  $('prec').onclick = () => ouvrir(PARCOURS[i - 1] || 'accueil');
+  $('suiv').onclick = () => ouvrir(suite || 'moi');
+  if (suite) $('passer').onclick = () => ouvrir('moi');
+}
+function graphique(vals, e, nos, moy, futurs, echelle) {   // passé plein, futur en pointillé
+  const fut = futurs || [e.valeur], N = vals.length + fut.length, max = Math.max(echelle, 1);
+  const pas = 530 / N, w = Math.min(34, pas - 6), Y = v => 170 - v / max * 130, X = i => 15 + pas * i, coupe = X(vals.length);
+  const baton = (v, i, style, nom, titre) => { const x = X(i) + (pas - w) / 2, hh = 170 - Y(v), r = Math.min(4, hh);
+    return `<path d="M${x} 170V${170 - hh + r}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}V170z" ${style}><title>${titre} : ${un(v, unite)}</title></path>
+      <text x="${x + w / 2}" y="${Y(v) - 6}" text-anchor="middle" style="fill:var(--ink)">${nb(v)}</text><text x="${x + w / 2}" y="187" text-anchor="middle">${nom}</text>`; };
+  const FUTUR = 'fill="#eef4fc" stroke="var(--acc)" stroke-dasharray="3 3"';
+  const passe = vals.map((v, i) => baton(v, i, `fill="${v >= e.valeur ? 'var(--acc)' : 'var(--pale)'}"`, nos[i], 'Sprint ' + nos[i])).join('');
+  const futur = fut.map((v, i) => baton(v, vals.length + i, FUTUR, futurs ? '+' + (i + 1) : 'Prochain', futurs ? 'Sprint à venir +' + (i + 1) : 'Prochain sprint')).join('');
+  const fin = e.valeur, marche = `M15 ${Y(fin)}H545`;
+  let yE = Y(fin) + 4, yM = Y(moy) + 4; if (Math.abs(yE - yM) < 14) { const m = (yE + yM) / 2, s = yM <= yE ? 7 : -7; yM = m - s; yE = m + s; }
+  return `<div class="defil"><svg viewBox="0 0 640 210" role="img" aria-label="${unite} terminés par sprint, puis sprints à venir">${passe}${futur}
+    <line x1="15" x2="545" y1="170" y2="170" stroke="#aaa8a0"/><line x1="${coupe}" x2="${coupe}" y1="22" y2="170" stroke="#aaa8a0"/>
+    <text x="${coupe - 6}" y="14" text-anchor="end">passé</text><text x="${coupe + 6}" y="14">à venir</text>
+    <line x1="15" x2="545" y1="${Y(moy)}" y2="${Y(moy)}" stroke="#8a6a00" stroke-width="1.5" stroke-dasharray="1 4" stroke-linecap="round"/>
+    <path d="${marche}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+    <text x="550" y="${yM}">moyenne ${nb(moy)}</text><text x="550" y="${yE}" style="fill:var(--ink);font-weight:600">${niveau === .8 ? 'recomm.' : 'ambitieux'} ${nb(fin)}</text></svg></div>`;
+}
+function dessiner(h, ok) {
+  guide(); signaler(); decision(h);
+  const partielles = rows().filter(r => !r.exclu && !vide(r) && !Prevision.retenir([r]).length).length;
+  const incomplet = partielles ? `<div class="note">${partielles} ligne${partielles > 1 ? 's' : ''} incomplète${partielles > 1 ? 's' : ''}, pas encore dans le calcul.</div>` : '';
+  const zeros = rows().map((s, i) => [s, i]).filter(([s]) => aZero(s) && (s.exclu || h.includes(s)));
+  const exclus = zeros.filter(([s]) => s.exclu).length;
+  const pannes = zeros.map(([s, i]) => `<div class="note">${s.exclu ? `Sprint ${i + 1} exclu du calcul.` : `Sprint ${i + 1} : rien de terminé. Était-ce exceptionnel ?`}${SC[tab].steps ? '' : ` <button data-z="${i}">${s.exclu ? 'Le remettre' : "Oui, l'exclure"}</button>`}</div>`).join('')
+    + (exclus ? `<p class="muted">La prévision vaut pour un sprint sans ce genre de panne.</p>` : '');
+  const brancher = () => $('out').querySelectorAll('[data-z]').forEach(b => b.onclick = () => { agir(() => { const s = rows()[+b.dataset.z]; s.exclu = !s.exclu; }); });
+  const info = change ? `<p class="chg"><b>Ce qui vient de changer.</b> ${change}</p>` : '';
+  if (!ok) {
+    const r = Prevision.MIN - h.length;
+    $('out').innerHTML = info + `<p class="big">Encore ${r} sprint${r > 1 ? 's' : ''} à saisir</p><p>Il en faut au moins 6 utilisables. Avec moins, on ne peut pas faire une prévision qui a du sens : un seul sprint inhabituel déciderait du résultat.</p>${pannes}${incomplet}<p class="muted">${tab === 'moi' ? 'Pour voir un résultat avant de saisir, ouvrez les exemples.' : ''}</p>`;
+    $('hood').innerHTML = '<p>Pas de prévision en cours.</p>'; brancher(); return;
+  }
+  const Q = (u, p) => Prevision.engagement(h.map(s => s[u]), p), e = Q(unite, niveau), titre = niveau === .8 ? 'Engagement recommandé' : 'Chiffre ambitieux';
+  const vals = h.map(s => s[unite]), moy = Prevision.moyenne(vals), nAtteint = x => vals.filter(v => v >= x).length;
+  const atteints = nAtteint(e.valeur), moyAtteint = nAtteint(moy);
+  const depart = Prevision.engagement(vals, .8).valeur, record = Math.max(...vals);
+  const futurs = hypo && HYPO[hypo][2](vals, depart);
+  const options = Object.entries(HYPO).map(([k, [nom, , f]]) => [k, nom, f(vals, depart)]);
+  const echelle = Math.max(record, ...options.flatMap(o => o[2]));
+  const trop = hypo === 'plus' ? futurs.findIndex(x => x > record) : -1;
+  const cv = u => Prevision.variation(h.map(s => s[u]));
+  const odd = h.some((s, i) => !aZero(s) && ['items', 'points'].some(u => Prevision.inhabituel(h.map(s => s[u]), i)));
+  $('out').innerHTML = info + `
+    <p class="big">${titre} : ${un(e.valeur, unite)} (environ ${pc(e.chance)} de chances)</p>
+    <p class="muted">Basé sur ${h.length} données. Fourchette moins fine qu'avec des données journalières. Prévision moins précise : capacité non prise en compte.</p>
+    ${h.length < 9 ? `<p><b>Historique court (${h.length} sprints).</b> L'engagement est votre sprint le plus faible. Avec 10 à 12 sprints, un seul sprint ne décide plus du résultat.</p>` : ''}
+    ${incomplet}${pannes}${odd ? '<div class="note">Un sprint surligné est très différent des autres. Il compte dans le calcul. Vérifiez que le chiffre est exact.</div>' : ''}
+    <div class="tiles">${NIV.map(([p, t]) => `<button data-p="${p}" aria-pressed="${p === niveau}"><span>${t}</span><b>${nb(Q(unite, p).valeur)}</b><span>ou plus, environ ${pc(Q(unite, p).chance)}</span></button>`).join('')}</div>
+    <div class="two">${['points', 'items'].map(u => { const st = Prevision.stabilite(cv(u), seuils);
+      return `<div><b>En ${u}</b><p>${un(Q(u, niveau).valeur, u)} ou plus</p><p>Historique : <b>${st}</b></p><button data-u="${u}" aria-pressed="${u === unite}">${u === unite ? 'Affiché' : 'Afficher en ' + u}</button></div>`; }).join('')}</div>
+    <details><summary>Comprendre la stabilité</summary><p class="muted">On regarde à quel point vos sprints s'éloignent de leur moyenne. Stable : ils se ressemblent. Instable : ils varient beaucoup, donc l'engagement recommandé est loin de la moyenne.</p></details>
+    <h2 style="margin-top:20px">Et la moyenne ?</h2>
+    <table class="cmp"><tr><th></th><th>Chiffre</th><th>Atteint dans le passé</th></tr>
+      <tr><td>Moyenne</td><td>${nb(moy)} ${unite}</td><td>${moyAtteint} sprint${moyAtteint > 1 ? 's' : ''} sur ${h.length}</td></tr>
+      <tr><td><b>${niveau === .8 ? 'Recommandé' : 'Ambitieux'}</b></td><td><b>${un(e.valeur, unite)}</b></td><td><b>${atteints} sprint${atteints > 1 ? 's' : ''} sur ${h.length}</b></td></tr></table>
+    <details><summary>Pourquoi ne pas s'engager sur la moyenne</summary><p class="muted">La moyenne résume le passé en un seul chiffre. Elle ne dit pas à quel point vos sprints varient, ni le risque de la manquer. Deux équipes peuvent avoir la même moyenne et des risques très différents. Ici, ${h.length - moyAtteint} sprint${h.length - moyAtteint > 1 ? 's' : ''} sur ${h.length} ${h.length - moyAtteint > 1 ? 'seraient' : 'serait'} resté${h.length - moyAtteint > 1 ? 's' : ''} sous la moyenne. L'engagement part des mêmes données, mais il vient avec sa chance de réussite. C'est ce qui permet d'en discuter avec un PO ou un gestionnaire.</p></details>
+    <h2 style="margin-top:20px">Vos sprints, et la suite</h2>${graphique(vals, e, h.map(s => rows().indexOf(s) + 1), moy, futurs, echelle)}
+    <p class="muted">Plein : ce que vous avez livré (pâle si c'est sous la ligne). Pointillé : ce que vous pourriez promettre. Ligne noire : ${niveau === .8 ? 'chiffre recommandé' : 'chiffre ambitieux'}.</p>
+    ${tab === 'moi' || hypo ? `<p><b>Que voulez-vous pour les 6 prochains sprints ?</b></p>
+    <div class="row">${Object.entries(HYPO).map(([k, [t]]) => `<button data-h="${k}" aria-pressed="${k === hypo}">${t}</button>`).join('')}</div>` : ''}
+    ${hypo ? `<p>${HYPO[hypo][1]}</p><table class="cmp"><tr><th>Ce que vous pourriez promettre</th><th>Sprint +1</th><th>+3</th><th>+6</th></tr>${options.map(([k, nom, f]) =>
+      `<tr${k === hypo ? ' class="choix"' : ''}><td>${nom}</td>${[0, 2, 5].map(i => `<td>${nb(f[i])}</td>`).join('')}</tr>`).join('')}</table>
+    ${trop >= 0 ? `<div class="note">À partir du sprint +${trop + 1}, la cible dépasse votre meilleur sprint (${un(record, unite)}).</div>` : ''}
+    <p class="muted">Ce sont des cibles, pas des prévisions. L'outil donne une chance seulement pour le prochain sprint. Après chaque sprint, ajoutez le vrai chiffre : la recommandation se recalcule.</p>` : ''}
+    <details><summary>Comprendre ce chiffre</summary><p class="muted">On classe vos sprints du plus faible au plus fort. L'engagement est ${e.rang === 1 ? 'le plus faible' : 'le ' + e.rang + 'e plus faible'} : votre prochain sprint a environ ${pc(e.chance)} de chances de faire au moins aussi bien. Cette chance est plus basse que « ${atteints} sur ${h.length} », parce que le prochain sprint peut être pire que tous ceux déjà vus. Si le travail imprévu ou l'équipe change, la prévision ne le sait pas.</p></details>`;
+  $('out').querySelectorAll('[data-p]').forEach(b => b.onclick = () => agir(() => niveau = +b.dataset.p, true));
+  $('out').querySelectorAll('[data-u]').forEach(b => b.onclick = () => agir(() => unite = b.dataset.u, true));
+
+  $('hood').innerHTML = `<p>Aucune simulation. Chance = 1 − rang ÷ (nombre de sprints + 1). Ici : 1 − ${e.rang} ÷ ${h.length + 1} = <b>${pc(e.chance)}</b>.</p>
+    <p>Règle : on prend le chiffre le plus élevé qui garde au moins 80 % de chances (50 % pour le chiffre ambitieux). Avec 6 à 8 sprints, c'est le plus faible. Avec 9 à 12, le 2e plus faible.</p>
+    <p class="muted">Suppose que le prochain sprint ressemble aux précédents. Quand plusieurs sprints ont la même valeur, la chance réelle est un peu plus haute.</p>
+    <p>Coefficient de variation : points <b>${pc(cv('points'))}</b>, items <b>${pc(cv('items'))}</b>.<br>
+    Seuils provisoires, non calibrés : stable sous <input id="s0" type="number" value="${Math.round(seuils[0] * 100)}"> %, instable à partir de <input id="s1" type="number" value="${Math.round(seuils[1] * 100)}"> %.</p>`;
+  $('out').querySelectorAll('[data-h]').forEach(b => b.onclick = () => agir(() => hypo = hypo === b.dataset.h ? null : b.dataset.h, true));
+  brancher();
+  [0, 1].forEach(i => $('s' + i).onchange = e => agir(() => seuils[i] = +e.target.value / 100, true));
+}
+$('roles').innerHTML = Object.entries(LEVIERS).map(([qui, l]) => `<div><b>${qui}</b>${l.map(t => `<label><input type="checkbox" data-role="${qui}" value="${t}"><span>${t}</span></label>`).join('')}</div>`).join('');
+$('roles').onchange = $('autre').oninput = () => decision(Prevision.retenir(rows()));
+$('copier').onclick = async () => {
+  try { await navigator.clipboard.writeText($('resume').innerText); $('copie').textContent = 'Copié.'; }
+  catch { getSelection().selectAllChildren($('resume')); $('copie').textContent = 'Texte sélectionné : copiez-le avec Ctrl+C ou Cmd+C.'; } };
+// DÉBOGAGE : à retirer avant le test avec les SM. Recliquer retire de nouveaux chiffres fictifs.
+$('remplir').onclick = () => { agir(() => {
+  const gardes = rows().filter(s => !s.auto && !vide(s)), pleins = gardes.filter(s => s.items > 0 && s.points > 0);
+  const base = pleins.length ? Prevision.moyenne(pleins.map(s => s.items)) : 9;
+  const parItem = pleins.length ? Prevision.moyenne(pleins.map(s => s.points)) / base : 3.5;
+  while (gardes.length < 10) { const items = Math.max(1, Math.round(base * (.6 + Math.random() * .8)));
+    gardes.push({ items, points: Math.max(1, Math.round(items * parItem * (.9 + Math.random() * .2))), auto: true }); }
+  SC.moi.rows = gardes; }); saisie(); };
+$('vider').onclick = () => { agir(() => SC.moi.rows = S(Array(6).fill([null, null]))); saisie(); };
+$('addrow').onclick = () => { rows().push({ items: null, points: null }); saisie(); $('rows').lastChild.querySelector('input').focus(); };
+$('voir').onclick = $('revoir').onclick = () => ouvrir(PARCOURS[0]);
+$('direct').onclick = () => ouvrir('moi');
+ouvrir('accueil');
+</script>
+</body>
+</html>
