@@ -60,7 +60,7 @@ Chaque colonne a un guide court : où trouver le chiffre dans Jira (par exemple 
 
 ## 3. Ce que l'outil calcule
 
-1. **Chance corrigée** : on classe les sprints de l'historique du plus faible au plus fort. Le k-ième plus faible de n sprints a une chance de 1 − k ÷ (n + 1) d'être atteint au prochain sprint, si l'équipe et le contexte ne changent pas. **Engagement prudent** : le chiffre le plus élevé qui garde au moins 80 % de chances. **Objectif** : même règle à 50 %. On affiche toujours la chance calculée, jamais un niveau fixe. Aucune loi statistique supposée.
+1. **Chance corrigée** : on classe les sprints de l'historique du plus faible au plus fort. Le k-ième plus faible de n sprints a une chance de 1 − k ÷ (n + 1) d'être atteint au prochain sprint, si l'équipe et le contexte ne changent pas. **Recommandé** : le chiffre le plus élevé qui garde au moins 80 % de chances. **Ambitieux** : même règle à 50 %. On affiche toujours la chance calculée, jamais un niveau fixe. Aucune loi statistique supposée.
    - *Pourquoi pas les 10 000 tirages (décision du 21 décembre 2026, après prototype)* : tirer un sprint au hasard ne ressort que les 6 à 12 chiffres saisis. Le « P85 » annoncé valait environ 75 % réels avec 7 sprints, et P95 est hors de portée avec 12 sprints ou moins (maximum environ 92 %).
 2. **Taux par jour-personne** : si la capacité est renseignée sur au moins 6 sprints, le calcul porte sur le taux (items et points par jour-personne), multiplié par la capacité du prochain sprint. Sinon, il porte sur les totaux bruts, et l'écran l'affiche : « Prévision moins précise : capacité non prise en compte. » On ne mélange jamais les deux dans un même calcul.
 3. **Limite WIP** par la loi de Little : WIP = débit × temps de cycle. Le temps de cycle cible est un curseur : préréglages 2, 3, 4 semaines, ou personnalisé. Par défaut, la durée du sprint. C'est une relation de moyennes, pas une garantie par item.
@@ -84,13 +84,13 @@ Chaque colonne a un guide court : où trouver le chiffre dans Jira (par exemple 
 
 Un seul écran imprimable, destiné au gestionnaire, au PO et à l'équipe :
 
-1. **Phrase titre** : « Engagement recommandé : 8 items (environ 86 % de chances). » L'engagement prudent est le choix par défaut ; le SM peut passer à l'objectif.
-2. **Fourchette** : engagement prudent et objectif, chacun avec sa chance.
+1. **Phrase titre** : « Engagement recommandé : 8 items (environ 86 % de chances). » Le chiffre recommandé est le choix par défaut ; le SM peut passer au chiffre ambitieux.
+2. **Fourchette** : recommandé et ambitieux, chacun avec sa chance.
 3. **Points et items côte à côte**, points en vue par défaut, chacun avec son étiquette de stabilité.
 4. **Limite WIP suggérée**, avec le curseur de temps de cycle.
 5. **Moyenne et engagement côte à côte**, avec le nombre de sprints passés qui ont atteint chacun. But : montrer la limite de la moyenne que le SM tire déjà de Jira.
 6. **Graphique** des sprints passés, dans l'ordre, puis le prochain sprint en pointillé avec le chiffre recommandé.
-7. **Que voulez-vous pour les 6 prochains sprints ?** Trois options. *Continuer comme avant* : les 6 derniers sprints se répètent, et l'engagement est recalculé. *Devenir plus régulier* : le sprint +1 vise le chiffre recommandé, puis les cibles remontent par marches égales jusqu'à la moyenne actuelle. *Monter de 10 % à chaque sprint* : même départ, puis 10 % de plus à chaque fois, avec un avertissement si la cible dépasse le meilleur sprint passé. Ce sont des cibles, pas des prévisions : aucune chance n'est affichée au-delà du prochain sprint pour les deux dernières options.
+7. **Que voulez-vous pour les 6 prochains sprints ?** Trois options. *Continuer comme avant* : l'équipe varie toujours autant, donc le chiffre recommandé reste au même niveau. *Devenir plus régulier* : le sprint +1 vise le chiffre recommandé, puis les cibles remontent par marches égales jusqu'à la moyenne actuelle. *Monter de 10 % à chaque sprint* : même départ, puis 10 % de plus à chaque fois, avec un avertissement si la cible dépasse le meilleur sprint passé. Ce sont des cibles, pas des prévisions : aucune chance n'est affichée au-delà du prochain sprint. Les trois options montrent la même mesure (ce que l'équipe pourrait promettre), côte à côte et à la même échelle.
 8. **Décider** : l'outil est décisionnel, pas seulement informatif. Chacun (équipe, PO, management) coche ce qu'il s'engage à changer. Un résumé copiable montre : aujourd'hui, dans 6 sprints si rien ne change, les cibles sprint par sprint, les promesses, et quoi vérifier dans 3 sprints. L'écran rappelle que le lien entre le changement et la régularité est une hypothèse à vérifier.
 
 Chaque bloc a un lien « Comprendre ce chiffre » qui déroule une explication courte. Ces explications sont masquées à l'impression. Les curseurs (temps de cycle, capacité) servent aussi d'outils d'apprentissage en atelier.
