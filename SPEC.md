@@ -71,7 +71,9 @@ Chaque colonne a un guide court : où trouver le chiffre dans Jira (par exemple 
 ### Règles sur l'historique
 
 - Moins de 6 sprints : l'outil refuse de prévoir et explique pourquoi.
-- Valeurs aberrantes (sprint à zéro, ou environ trois fois la moyenne) : gardées dans le calcul, surlignées, avec un message demandant de confirmer.
+- Guide affiché : viser 10 à 12 sprints. De 6 à 8, l'engagement est le sprint le plus faible, donc un seul mauvais sprint décide. À partir de 9, il ne décide plus seul. Au-delà de 12, l'équipe et le contexte ont souvent changé.
+- Sprint à zéro : gardé par défaut. L'outil demande s'il était exceptionnel ; si oui, le SM peut l'exclure (réversible, affiché à l'écran). La chance vaut alors pour un sprint sans ce genre de panne. S'il reste moins de 6 sprints utilisables, l'outil refuse de prévoir.
+- Autres valeurs aberrantes (environ trois fois la moyenne) : gardées dans le calcul, surlignées, avec un message demandant de confirmer.
 - Durées de sprint mélangées : l'outil demande de n'entrer que les sprints de la durée choisie.
 - Pas de catégories de tickets en v1. Les bugs et urgences passés sont déjà dans les données, donc la prévision les inclut. Limite à afficher : si la proportion de travail imprévu va changer, la prévision ne le sait pas.
 - Colonne optionnelle « items imprévus » : v2.
