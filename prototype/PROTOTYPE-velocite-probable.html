@@ -30,7 +30,7 @@ tr.odd td{background:var(--warn)}tr.exclu input{text-decoration:line-through;col
 .note{background:var(--warn);border-radius:7px;padding:8px 12px;margin:10px 0;font-size:15px}
 .chg{border-left:3px solid var(--acc);padding:4px 12px;margin:0 0 14px;font-size:15px}
 details{margin-top:12px}summary{cursor:pointer;color:var(--acc)}
-.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.roles label{display:flex;gap:8px;margin:8px 0}#autre{font:inherit;width:min(100%,460px);padding:5px 8px;border:1px solid #bbb9b1;border-radius:6px}#resume{border:2px solid var(--acc);border-radius:8px;padding:14px 18px;margin:14px 0}#resume ul{margin:4px 0;padding-left:20px}.choix td{background:#eef4fc;font-weight:650}.cmp td,.cmp th{border-bottom:1px solid var(--line);padding:6px 8px;font-size:15px}
+.alerte{color:#b3261e;border:1px solid #b3261e;background:#fdecea;border-radius:7px;padding:8px 12px;font-weight:600}.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.roles label{display:flex;gap:8px;margin:8px 0}#autre{font:inherit;width:min(100%,460px);padding:5px 8px;border:1px solid #bbb9b1;border-radius:6px}#resume{border:2px solid var(--acc);border-radius:8px;padding:14px 18px;margin:14px 0}#resume ul{margin:4px 0;padding-left:20px}.choix td{background:#eef4fc;font-weight:650}.cmp td,.cmp th{border-bottom:1px solid var(--line);padding:6px 8px;font-size:15px}
 #hood input{width:64px;font:inherit}
 ol.steps{padding-left:22px}ol.steps li{margin:10px 0}
 .defil{overflow-x:auto}.defil svg{min-width:540px}svg{width:100%;height:auto;display:block}svg text{font-size:12px;fill:var(--ink2)}
@@ -73,9 +73,10 @@ Vos données ne quittent pas cette page. Rien n'est enregistré : recharger la p
 
 <section class="card" id="decision" hidden>
   <h2>Décider : qu'est-ce qu'on change ?</h2>
-  <p>Cochez une ou deux choses que chacun s'engage à faire. À remplir avec l'équipe, le PO et le gestionnaire.</p>
+  <p>Choisissez une ou deux choses à changer, pas plus. À remplir avec l'équipe, le PO et le gestionnaire.</p>
   <div class="roles" id="roles"></div>
   <p><label>Autre chose : <input id="autre" type="text"></label></p>
+  <p id="trop" role="alert"></p>
   <div id="resume"></div>
   <div class="row"><button id="copier">Copier le résumé</button><span class="muted" id="copie" role="status"></span></div>
 </section>
@@ -216,6 +217,8 @@ function decision(h) {
   const ligne = q => `${un(q.valeur, unite)} (environ ${pc(q.chance)} de chances)`;
   const promis = [...$('roles').querySelectorAll('input:checked')].map(c => `${c.dataset.role} : ${c.value}`);
   if ($('autre').value.trim()) promis.push($('autre').value.trim());
+  $('trop').className = promis.length > 2 ? 'alerte' : '';
+  $('trop').textContent = promis.length > 2 ? `⚠ ${promis.length} changements choisis. Gardez-en deux au maximum : au-delà, on ne sait plus lequel a fait la différence.` : '';
   $('resume').innerHTML = `<h2>Notre décision</h2>
     <p>Engagement recommandé aujourd'hui : <b>${ligne(a)}</b></p>
     <p>Dans 6 sprints, si rien ne change : <b>on reste autour de ${un(a.valeur, unite)}</b></p>
