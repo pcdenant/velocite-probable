@@ -4,11 +4,11 @@
 
 Un outil gratuit, une page, des données qui restent dans le navigateur. Il répond à une question : **combien peut-on s'engager à livrer dans CE sprint, avec quelle probabilité ?**
 
-Il part des story points que l'équipe utilise déjà, les compare au nombre d'items terminés, et simule 10 000 sprints possibles à partir de l'historique (Monte Carlo). Il montre la marge d'erreur et donne un engagement que le Scrum Master peut défendre.
+Il part des story points que l'équipe utilise déjà, les compare au nombre d'items terminés, et calcule la chance réelle d'atteindre un chiffre à partir de l'historique. Il montre la marge d'erreur et donne un engagement que le Scrum Master peut défendre.
 
 ## État
 
-Spécification écrite, prototype jetable disponible. Prochaine étape : trancher la méthode de calcul, puis test de 48 heures.
+Spécification écrite, prototype jetable disponible. Prochaine étape : test de 48 heures.
 
 ## Contenu
 

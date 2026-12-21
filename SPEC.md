@@ -1,6 +1,6 @@
 # Vélocité probable : spécification v1
 
-**Statut :** nom de travail, provisoire jusqu'au test des 3 Scrum Masters. Spécification issue d'un échange de cadrage le 21 décembre 2026. Rien n'est encore codé.
+**Statut :** nom de travail, provisoire jusqu'au test des 3 Scrum Masters. Spécification issue d'un échange de cadrage le 21 décembre 2026. Un prototype jetable existe (`prototype/`). Méthode de calcul révisée après ce prototype (section 3).
 
 **Une phrase :** un outil gratuit, une seule page, qui répond à « combien peut-on s'engager à livrer dans CE sprint, avec quelle probabilité ? », en partant des points que l'équipe utilise déjà.
 
@@ -60,8 +60,9 @@ Chaque colonne a un guide court : où trouver le chiffre dans Jira (par exemple 
 
 ## 3. Ce que l'outil calcule
 
-1. **Rééchantillonnage** : 10 000 tirages parmi les sprints de l'historique. On lit les percentiles P50 (objectif), P85 (engagement prudent), P95 (très prudent). Aucune loi statistique supposée.
-2. **Taux par jour-personne** : si la capacité est renseignée sur au moins 6 sprints, la simulation porte sur le taux (items et points par jour-personne), multiplié par la capacité du prochain sprint. Sinon, elle porte sur les totaux bruts, et l'écran l'affiche : « Prévision moins précise : capacité non prise en compte. » On ne mélange jamais les deux dans une même simulation.
+1. **Chance corrigée** : on classe les sprints de l'historique du plus faible au plus fort. Le k-ième plus faible de n sprints a une chance de 1 − k ÷ (n + 1) d'être atteint au prochain sprint, si l'équipe et le contexte ne changent pas. **Engagement prudent** : le chiffre le plus élevé qui garde au moins 80 % de chances. **Objectif** : même règle à 50 %. On affiche toujours la chance calculée, jamais un niveau fixe. Aucune loi statistique supposée.
+   - *Pourquoi pas les 10 000 tirages (décision du 21 décembre 2026, après prototype)* : tirer un sprint au hasard ne ressort que les 6 à 12 chiffres saisis. Le « P85 » annoncé valait environ 75 % réels avec 7 sprints, et P95 est hors de portée avec 12 sprints ou moins (maximum environ 92 %).
+2. **Taux par jour-personne** : si la capacité est renseignée sur au moins 6 sprints, le calcul porte sur le taux (items et points par jour-personne), multiplié par la capacité du prochain sprint. Sinon, il porte sur les totaux bruts, et l'écran l'affiche : « Prévision moins précise : capacité non prise en compte. » On ne mélange jamais les deux dans un même calcul.
 3. **Limite WIP** par la loi de Little : WIP = débit × temps de cycle. Le temps de cycle cible est un curseur : préréglages 2, 3, 4 semaines, ou personnalisé. Par défaut, la durée du sprint. C'est une relation de moyennes, pas une garantie par item.
 4. **Stabilité** : coefficient de variation (écart type ÷ moyenne) calculé séparément pour les points et pour les items. Affiché en mots : stable, variable, instable. **Les seuils sont à calibrer** sur des historiques simulés, puis avec de vraies équipes.
 5. **Indicateur anti-gaming** : ratio points par item, sprint après sprint. S'il dérive fortement, l'écran avertit que la prévision en items est moins fiable.
@@ -69,7 +70,7 @@ Chaque colonne a un guide court : où trouver le chiffre dans Jira (par exemple 
 
 ### Règles sur l'historique
 
-- Moins de 6 sprints : l'outil refuse de simuler et explique pourquoi.
+- Moins de 6 sprints : l'outil refuse de prévoir et explique pourquoi.
 - Valeurs aberrantes (sprint à zéro, ou environ trois fois la moyenne) : gardées dans le calcul, surlignées, avec un message demandant de confirmer.
 - Durées de sprint mélangées : l'outil demande de n'entrer que les sprints de la durée choisie.
 - Pas de catégories de tickets en v1. Les bugs et urgences passés sont déjà dans les données, donc la prévision les inclut. Limite à afficher : si la proportion de travail imprévu va changer, la prévision ne le sait pas.
@@ -81,11 +82,11 @@ Chaque colonne a un guide court : où trouver le chiffre dans Jira (par exemple 
 
 Un seul écran imprimable, destiné au gestionnaire, au PO et à l'équipe :
 
-1. **Phrase titre** : « Engagement recommandé : 8 items (85 % de chances). » Le P85 est le choix par défaut ; le SM peut passer à P50 ou P95.
-2. **Fourchette** : P50, P85, P95.
+1. **Phrase titre** : « Engagement recommandé : 8 items (environ 86 % de chances). » L'engagement prudent est le choix par défaut ; le SM peut passer à l'objectif.
+2. **Fourchette** : engagement prudent et objectif, chacun avec sa chance.
 3. **Points et items côte à côte**, points en vue par défaut, chacun avec son étiquette de stabilité.
 4. **Limite WIP suggérée**, avec le curseur de temps de cycle.
-5. **Histogramme** des 10 000 sprints simulés, avec P50 et P85 marqués.
+5. **Graphique** des sprints passés, dans l'ordre, avec l'engagement marqué.
 
 Chaque bloc a un lien « Comprendre ce chiffre » qui déroule une explication courte. Ces explications sont masquées à l'impression. Les curseurs (temps de cycle, capacité) servent aussi d'outils d'apprentissage en atelier.
 
@@ -97,7 +98,7 @@ Langue : français d'abord. Anglais en v2 si des gens hors Québec le demandent.
 
 ## 5. Contraintes techniques
 
-- Une page statique. Simulation en JavaScript dans le navigateur. Aucune donnée envoyée à un serveur.
+- Une page statique. Calcul en JavaScript dans le navigateur. Aucune donnée envoyée à un serveur.
 - Gratuit, sans compte. Lead magnet et satellite de contenu de Collaboration Solved.
 - Sous-domaine envisagé : à décider après le test.
 
@@ -105,7 +106,7 @@ Langue : français d'abord. Anglais en v2 si des gens hors Québec le demandent.
 
 ## 6. Limites assumées (à afficher dans l'outil et à citer)
 
-1. **Le sprint comme unité de simulation.** Vacanti et Seele (*Flow Metrics for Scrum Teams*, 2022) déconseillent « très fortement » le débit par sprint et recommandent le journalier, avec 10 à 20 données minimum. Normaliser par jour-personne règle les durées différentes et les absences, mais ne crée pas plus de données : 6 sprints donnent 6 chiffres. L'écran affiche : « Basé sur 6 données. Fourchette moins fine qu'avec des données journalières. »
+1. **Le sprint comme unité de calcul.** Vacanti et Seele (*Flow Metrics for Scrum Teams*, 2022) déconseillent « très fortement » le débit par sprint et recommandent le journalier, avec 10 à 20 données minimum. Normaliser par jour-personne règle les durées différentes et les absences, mais ne crée pas plus de données : 6 sprints donnent 6 chiffres. L'écran affiche : « Basé sur 6 données. Fourchette moins fine qu'avec des données journalières. »
 2. Aucune étude évaluée par des pairs ne compare points et nombre d'items comme prédicteurs de livraison. Le nombre d'items se gamme aussi (découper des histoires) et dépend de la taille des items.
 3. Les seuils de stabilité ne sont pas encore calibrés.
 4. Le calcul par jour-personne suppose que la production est proportionnelle au nombre de personnes, ce qui est une approximation.
@@ -115,7 +116,7 @@ Langue : français d'abord. Anglais en v2 si des gens hors Québec le demandent.
 
 ## 7. Plan
 
-1. **Prototype jetable** : une page HTML qui fait la simulation, la vue points et items, et la stabilité. Sans calculateur de capacité, sans mémoire.
+1. **Prototype jetable** : une page HTML qui fait le calcul de chance, la vue points et items, et la stabilité. Sans calculateur de capacité, sans mémoire.
 2. **Test de 48 heures** : le créateur d'abord, avec les données de son équipe actuelle ; puis 3 SM de son réseau, avec leurs propres données. Chaque niveau de détail (total par sprint, 2 chiffres par semaine) doit être expliqué clairement à l'écran : c'est un critère du test.
    - **Réussite** : au moins 2 SM sur 3 terminent le remplissage en moins de 10 minutes sans aide, et au moins 1 dit qu'il montrerait l'écran à son PO ou à son équipe.
    - **Limite** : 3 personnes mesurent la friction et la clarté, pas la demande du marché.
