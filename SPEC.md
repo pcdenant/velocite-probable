@@ -88,7 +88,10 @@ Un seul écran imprimable, destiné au gestionnaire, au PO et à l'équipe :
 2. **Fourchette** : engagement prudent et objectif, chacun avec sa chance.
 3. **Points et items côte à côte**, points en vue par défaut, chacun avec son étiquette de stabilité.
 4. **Limite WIP suggérée**, avec le curseur de temps de cycle.
-5. **Graphique** des sprints passés, dans l'ordre, avec l'engagement marqué.
+5. **Moyenne et engagement côte à côte**, avec le nombre de sprints passés qui ont atteint chacun. But : montrer la limite de la moyenne que le SM tire déjà de Jira.
+6. **Graphique** des sprints passés, dans l'ordre, puis le prochain sprint en pointillé avec le chiffre recommandé.
+7. **Que voulez-vous pour les 6 prochains sprints ?** Trois hypothèses : continuer comme avant (les 6 derniers se répètent), devenir plus régulier (chaque sprint livre la moyenne actuelle), plus régulier et 10 % de plus. L'écran montre l'engagement et l'objectif aujourd'hui, après 3 et après 6 sprints. C'est un scénario, jamais une prévision.
+8. **Décider** : l'outil est décisionnel, pas seulement informatif. Chacun (équipe, PO, management) coche ce qu'il s'engage à changer. Un résumé copiable montre : aujourd'hui, dans 6 sprints si rien ne change, dans 6 sprints si on y arrive, les promesses, et quoi vérifier dans 3 sprints. L'écran rappelle que le lien entre le changement et la régularité est une hypothèse à vérifier.
 
 Chaque bloc a un lien « Comprendre ce chiffre » qui déroule une explication courte. Ces explications sont masquées à l'impression. Les curseurs (temps de cycle, capacité) servent aussi d'outils d'apprentissage en atelier.
 
