@@ -65,6 +65,8 @@ Vos données ne quittent pas cette page. Rien n'est enregistré : recharger la p
       Ne comptez pas les tickets reportés au sprint suivant.</p></details>
     <table><thead><tr><th></th><th>Items</th><th>Points</th><th></th></tr></thead><tbody id="rows"></tbody></table>
     <div class="row"><button id="addrow">+ Ajouter une ligne</button></div>
+    <div id="debug"><p class="muted"><b>Débogage.</b> Complète jusqu'à 10 sprints avec des chiffres fictifs. Garde ce que vous avez tapé.</p>
+    <div class="row"><button id="remplir">Remplir d'un coup</button><button id="vider">Tout vider</button></div></div>
   </section>
   <section class="card" id="out" aria-live="polite"></section>
 </div>
@@ -180,7 +182,7 @@ function agir(f, garderChange) {        // toute action passe ici
 const aZero = s => s.items === 0 || s.points === 0;
 function ouvrir(k) {
   $('accueil').hidden = k !== 'accueil'; $('grille').hidden = k === 'accueil';
-  $('hoodbox').hidden = k !== 'moi'; $('guide').hidden = true; $('nav').hidden = k !== 'moi';
+  $('debug').hidden = $('hoodbox').hidden = k !== 'moi'; $('guide').hidden = true; $('nav').hidden = k !== 'moi';
   scrollTo(0, 0);
   $('decision').hidden = true;
   if (k === 'accueil') { tab = k; return; }
@@ -201,7 +203,7 @@ function saisie() {
       `<td><input type="number" min="0" step="any" inputmode="decimal" aria-label="${noms[u]}, sprint ${i + 1}" value="${r[u] ?? ''}"></td>`).join('') +
       `<td class="x"><button aria-label="Retirer le sprint ${i + 1}">×</button></td>`;
     ['items', 'points'].forEach((u, j) => tr.querySelectorAll('input')[j].oninput = e => {
-      r[u] = e.target.value === '' ? null : e.target.valueAsNumber; if (!aZero(r)) r.exclu = false; clearTimeout(timer); timer = setTimeout(agir, 500); });
+      r[u] = e.target.value === '' ? null : e.target.valueAsNumber; r.auto = false; if (!aZero(r)) r.exclu = false; clearTimeout(timer); timer = setTimeout(agir, 500); });
     tr.querySelector('button').onclick = () => { agir(() => rows().splice(i, 1)); saisie(); };
     return tr; }));
   signaler();
@@ -317,6 +319,15 @@ $('roles').onchange = $('autre').oninput = () => decision(Prevision.retenir(rows
 $('copier').onclick = async () => {
   try { await navigator.clipboard.writeText($('resume').innerText); $('copie').textContent = 'Copié.'; }
   catch { getSelection().selectAllChildren($('resume')); $('copie').textContent = 'Texte sélectionné : copiez-le avec Ctrl+C ou Cmd+C.'; } };
+// DÉBOGAGE : à retirer avant le test avec les SM. Recliquer retire de nouveaux chiffres fictifs.
+$('remplir').onclick = () => { agir(() => {
+  const gardes = rows().filter(s => !s.auto && !vide(s)), pleins = gardes.filter(s => s.items > 0 && s.points > 0);
+  const base = pleins.length ? Prevision.moyenne(pleins.map(s => s.items)) : 9;
+  const parItem = pleins.length ? Prevision.moyenne(pleins.map(s => s.points)) / base : 3.5;
+  while (gardes.length < 10) { const items = Math.max(1, Math.round(base * (.6 + Math.random() * .8)));
+    gardes.push({ items, points: Math.max(1, Math.round(items * parItem * (.9 + Math.random() * .2))), auto: true }); }
+  SC.moi.rows = gardes; }); saisie(); };
+$('vider').onclick = () => { agir(() => SC.moi.rows = S(Array(6).fill([null, null]))); saisie(); };
 $('addrow').onclick = () => { rows().push({ items: null, points: null }); saisie(); $('rows').lastChild.querySelector('input').focus(); };
 $('voir').onclick = $('revoir').onclick = () => ouvrir(PARCOURS[0]);
 $('direct').onclick = () => ouvrir('moi');
